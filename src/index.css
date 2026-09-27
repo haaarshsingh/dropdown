@@ -76,3 +76,94 @@
     @apply bg-background text-foreground;
   }
 }
+
+/*
+ * Sound toggle, ported from kobra.systems — the volume icon morphs to muted by
+ * sweeping a slash across itself from the top-left corner down to the
+ * bottom-right.
+ *
+ * A toggle changes exactly one attribute (`data-muted`). Each pair below reads
+ * as resting state, then muted state; a transition uses the properties of the
+ * state it is heading toward, so the base rule times the unmute and the
+ * `[data-muted='true']` rule times the mute. The muted rules carry that timing
+ * as custom properties rather than `transition-*` longhands, so every real
+ * transition is declared once, where the reduced-motion block can override it.
+ */
+.sound-slash,
+.sound-wave,
+.sound-speaker {
+  --sound-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.sound-slash {
+  /* `pathLength="1"` makes one unit the whole line. The gap must be longer than
+     the hidden offset or the pattern wraps and strands a cap on the far corner. */
+  stroke-dasharray: 1 2;
+  /* Just past the end, so a fully retracted slash leaves no cap behind. */
+  stroke-dashoffset: 1.02;
+  --slash-ms: 200ms;
+  transition: stroke-dashoffset var(--slash-ms) var(--sound-ease);
+}
+
+[data-muted="true"] .sound-slash {
+  stroke-dashoffset: 0;
+  --slash-ms: 260ms;
+}
+
+/* Waves retract toward the speaker's mouth rather than shrinking where they
+   stand, so they read as being swept aside by the slash. */
+.sound-wave {
+  transform-box: view-box;
+  transform-origin: 11px 12px;
+  transition:
+    opacity 130ms var(--sound-ease) var(--wave-delay),
+    transform 130ms var(--sound-ease) var(--wave-delay),
+    filter 130ms var(--sound-ease) var(--wave-delay);
+}
+
+[data-muted="true"] .sound-wave {
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(1px);
+}
+
+/* The waves drop out behind the slash's leading edge rather than together. The
+   curve is front-loaded, so these are wall-clock delays, not even fractions. */
+.sound-wave-inner {
+  --wave-delay: 45ms;
+}
+
+.sound-wave-outer {
+  --wave-delay: 20ms;
+}
+
+[data-muted="true"] .sound-wave-inner {
+  --wave-delay: 50ms;
+}
+
+[data-muted="true"] .sound-wave-outer {
+  --wave-delay: 75ms;
+}
+
+/* With the waves gone the speaker would sit off to the left, so it slides to
+   the middle (the icon's center, 12, less the speaker's own, 6.5) once the
+   waves have started clearing. */
+.sound-speaker {
+  --speaker-ms: 220ms;
+  --speaker-delay: 0ms;
+  transition: transform var(--speaker-ms) var(--sound-ease) var(--speaker-delay);
+}
+
+[data-muted="true"] .sound-speaker {
+  transform: translateX(5.5px);
+  --speaker-ms: 260ms;
+  --speaker-delay: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-slash,
+  .sound-wave,
+  .sound-speaker {
+    transition: none;
+  }
+}

@@ -317,6 +317,7 @@ function CalculatorWindow({ calc, onKey }: { calc: Calc; onKey: (label: string) 
         return (
           <div
             key={k.label}
+            role="button"
             className="absolute"
             style={{ left: 8 + k.col * 30, top: 46 + k.row * 17, width: w, height: 14 }}
             onPointerDown={(e) => {
@@ -418,7 +419,7 @@ export function Lisa1983Scene({ onHint }: SceneProps) {
       if (row === "-" || !row.run) return;
       setCalc((c) => ({ ...c, ...row.run!(c) }));
     },
-    onQuickRelease: () => onHint("Hold the button down to keep it open."),
+    onQuickRelease: () => onHint("Hold the button down. Click-to-stay came in Mac OS 8."),
   });
 
   const inverted = state.menu ?? state.heldTitle;

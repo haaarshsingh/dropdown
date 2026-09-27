@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { IconArrowUpRight } from "@tabler/icons-react";
 import {
   AnimatePresence,
   motion,
@@ -8,6 +7,7 @@ import {
   useReducedMotion,
   useSpring,
 } from "motion/react";
+import { SoundToggle } from "@/components/sound-layer";
 import { ERAS } from "./eras";
 import { Caption, Stage } from "./stage";
 import { Timeline } from "./timeline";
@@ -48,120 +48,9 @@ const subscribeNothing = () => () => {};
  */
 function HintPill({ text }: { text: string }) {
   return (
-    <p className="rounded-full bg-neutral-900 px-3 py-1.5 text-center text-[12px] leading-4 text-balance text-white shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)]">
+    <p className="rounded-full bg-neutral-900 px-4 py-2 text-center text-[14px] leading-5 text-balance text-white shadow-[0_6px_16px_-6px_rgb(0_0_0/0.35)]">
       {text}
     </p>
-  );
-}
-
-const SPONSORS = [
-  {
-    name: "Kobra",
-    href: "https://kobra.systems",
-    src: "/kobra-logomark-white.png",
-    // The cobra is white artwork and needs the dark tile under it.
-    tile: "bg-neutral-900",
-    art: "p-1.5",
-    source: 80,
-    blurb: "90+ polished components for exceptional products, accessible by default with keyboard and screen reader support.",
-  },
-  {
-    name: "Krafa",
-    href: "https://krafa.ai",
-    src: "/krafa-icon.webp",
-    // Krafa's file is a finished app icon floating in transparent padding
-    // (280px of a 370px canvas). Scaling by 370/280 lets its own rounded square
-    // fill the tile edge to edge; a faint outline sets the light icon off the
-    // card. The source is doubled for the enlarged retina render.
-    tile: "outline outline-1 -outline-offset-1 outline-black/10",
-    art: "scale-[1.322]",
-    source: 120,
-    blurb: "Save the work you love from X bookmarks, Pinterest and more. Krafa learns your taste, so agents design like you.",
-  },
-];
-
-/**
- * The sponsor slot, alternating on the separator's own countdown. Hovering
- * pauses it, so a card can't swap out from under a cursor that was on its way
- * to the link.
- */
-function SponsorCard() {
-  const [index, setIndex] = useState(0);
-
-  return (
-    // Pinned to the header's 32px inset so the logo, copy, separator and footer
-    // links all share one left edge with the page title.
-    <aside className="group/sponsor absolute bottom-6 left-8 hidden w-[288px] min-[1400px]:block">
-      {/* Both cards stay mounted and stacked, so the outgoing one can slide
-          out while the incoming one slides in. Height is fixed for the same
-          reason: absolute pages give the container nothing to size to. */}
-      <div className="t-page-slide h-36" data-page={index + 1}>
-        {SPONSORS.map((sponsor, i) => (
-          <section key={sponsor.name} className="t-page" data-page-id={i + 1}>
-            <a
-              href={sponsor.href}
-              target="_blank"
-              rel="noreferrer"
-              // The off-screen card is inert: the CSS drops its pointer events,
-              // and this keeps it out of the tab order and the a11y tree too.
-              aria-hidden={i !== index}
-              tabIndex={i === index ? undefined : -1}
-              // The hover wash bleeds 16px past the text instead of insetting it,
-              // so the copy lines up with the separator and footer below.
-              className="group/card -mx-4 block h-full rounded-2xl p-4 hover:bg-neutral-100"
-            >
-              <div className="flex items-center gap-3">
-                <span className={`relative size-10 shrink-0 overflow-hidden rounded-[10px] ${sponsor.tile}`}>
-                  <img
-                    src={sponsor.src}
-                    alt=""
-                    width={sponsor.source}
-                    height={sponsor.source}
-                    className={`size-full ${sponsor.art}`}
-                  />
-                </span>
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1 text-[15px] leading-5 font-medium text-neutral-900">
-                    {sponsor.name}
-                    <IconArrowUpRight
-                      className="size-3.5 text-neutral-400 group-hover/card:text-neutral-600"
-                      stroke={2}
-                    />
-                  </p>
-                  <p className="text-[13px] leading-5 text-neutral-500">Sponsored</p>
-                </div>
-              </div>
-              <p className="mt-3 min-h-[60px] text-[14px] leading-5 text-pretty text-neutral-600">{sponsor.blurb}</p>
-            </a>
-          </section>
-        ))}
-      </div>
-
-      <div className="mt-5 h-px w-full overflow-hidden bg-neutral-200">
-        <div
-          key={index}
-          onAnimationEnd={() => setIndex((n) => (n + 1) % SPONSORS.length)}
-          className="h-px origin-left bg-neutral-400 [animation:sponsor-progress_9s_linear_forwards] group-hover/sponsor:[animation-play-state:paused]"
-        />
-      </div>
-
-      <div className="mt-5 flex items-center justify-between text-[13px] leading-5 text-neutral-400">
-        <span>&copy; 2026</span>
-        <span className="flex items-center gap-4">
-          <a
-            href="https://github.com/haaarshsingh/dropdown-timeline"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-neutral-600"
-          >
-            GitHub
-          </a>
-          <a href="/fonts/pixel-fonts-credits.txt" className="hover:text-neutral-600">
-            Font credits
-          </a>
-        </span>
-      </div>
-    </aside>
   );
 }
 
@@ -176,7 +65,7 @@ export function LifeOfADropdown() {
   const [initialIndex] = useState(() => (typeof window === "undefined" ? 0 : indexFromHash()));
   const [index, setIndex] = useState(initialIndex);
   const [direction, setDirection] = useState(1);
-  const [hint, setHint] = useState<string | null>(null);
+  const [hint, setHint] = useState<{ text: string; plain: boolean } | null>(null);
   const reduce = useReducedMotion();
 
   const indexRef = useRef(initialIndex);
@@ -215,9 +104,9 @@ export function LifeOfADropdown() {
 
   // Repeat triggers (spam-clicking a 1984 menu) keep the one pill on screen
   // and restart its timer instead of stacking copies.
-  const showHint = useCallback((text: string) => {
+  const showHint = useCallback((text: string, plain = false) => {
     window.clearTimeout(hintTimer.current);
-    setHint(text);
+    setHint({ text, plain });
     hintTimer.current = window.setTimeout(() => setHint(null), HINT_MS);
   }, []);
 
@@ -290,88 +179,37 @@ export function LifeOfADropdown() {
     // On large screens the page stops at 1920px, framed by one hairline down
     // each side for the full height; the white carries on beyond them.
     <div className="h-dvh bg-white">
-      <main
-        className="relative mx-auto flex h-dvh max-w-[1920px] flex-col overflow-hidden bg-white text-neutral-900 antialiased select-none min-[1920px]:border-x min-[1920px]:border-neutral-200"
-      >
+      <main className="relative mx-auto flex h-dvh max-w-[1920px] flex-col overflow-hidden bg-white text-neutral-900 antialiased select-none min-[1920px]:border-x min-[1920px]:border-neutral-200">
         <header className="flex items-start justify-between gap-6 px-6 pt-4 md:px-8 md:pt-5">
           <div>
             <h1 className="text-[16px] leading-6 font-semibold tracking-[-0.015em]">Life of a Dropdown</h1>
-            <p className="text-[13px] leading-5 text-neutral-400">
-              Built by{" "}
-              <a
-                href="https://harshsingh.me"
-                target="_blank"
-                rel="noreferrer"
-                className="underline decoration-neutral-300 underline-offset-2 hover:text-neutral-600 hover:decoration-neutral-500"
-              >
-                Harsh Singh
-              </a>{" "}
-              ✌️
-            </p>
           </div>
-          <p className="hidden items-center gap-1.5 pt-0.5 text-[12px] leading-5 text-neutral-400 sm:flex">
-            Scroll, drag or press
-            <kbd className="rounded-[5px] bg-neutral-100 px-1.5 font-sans text-[11px] leading-[18px] text-neutral-500 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]">
-              ←
-            </kbd>
-            <kbd className="rounded-[5px] bg-neutral-100 px-1.5 font-sans text-[11px] leading-[18px] text-neutral-500 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]">
-              →
-            </kbd>
-          </p>
+          <div className="flex items-center gap-4">
+            <p className="hidden items-center gap-1.5 text-[12px] leading-5 text-neutral-400 sm:flex">
+              Scroll, drag or press
+              <kbd className="rounded-[5px] bg-neutral-100 px-1.5 font-sans text-[11px] leading-[18px] text-neutral-500 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]">
+                ←
+              </kbd>
+              <kbd className="rounded-[5px] bg-neutral-100 px-1.5 font-sans text-[11px] leading-[18px] text-neutral-500 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]">
+                →
+              </kbd>
+            </p>
+            <SoundToggle className="-m-1.5 grid size-8 cursor-pointer place-items-center rounded-md text-neutral-400 transition-transform duration-100 ease-out outline-none hover:bg-neutral-900/5 hover:text-neutral-600 focus-visible:ring-2 focus-visible:ring-neutral-900/15 active:scale-[0.96] motion-reduce:transition-none" />
+          </div>
         </header>
 
         {mounted ? (
           <>
-            <motion.div className="relative flex min-h-0 flex-1 flex-col px-4" {...intro(0.05)}>
+            <motion.div className="relative z-10 flex min-h-0 flex-1 flex-col px-4" {...intro(0.05)}>
               <Stage era={era} direction={direction} onHint={showHint} />
-              <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                <AnimatePresence>
-                  {hint && (
-                    <motion.div
-                      key="hint"
-                      role="status"
-                      initial={
-                        reduce
-                          ? { opacity: 0 }
-                          : {
-                              opacity: 0,
-                              y: 6,
-                              filter: "blur(4px)",
-                              scale: 0.97,
-                            }
-                      }
-                      animate={{
-                        opacity: 1,
-                        y: 0,
-                        filter: "blur(0px)",
-                        scale: 1,
-                      }}
-                      exit={
-                        reduce
-                          ? { opacity: 0, transition: { duration: 0.15 } }
-                          : {
-                              opacity: 0,
-                              y: 6,
-                              scale: 0.98,
-                              filter: "blur(4px)",
-                              transition: { duration: 0.24, ease: EASE_EXIT },
-                            }
-                      }
-                      transition={{ duration: 0.35, ease: EASE_OUT }}
-                    >
-                      <HintPill text={hint} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
             </motion.div>
 
             <motion.div className="shrink-0 pt-4" {...intro(0.15)}>
               <Caption era={era} direction={direction} />
             </motion.div>
 
-            <motion.footer className="flex shrink-0 justify-center px-6 pt-3 pb-7" {...intro(0.25)}>
-              <div className="w-full max-w-[760px]">
+            <motion.footer className="shrink-0 pt-3 pb-5 md:pb-7" {...intro(0.25)}>
+              <div className="mx-auto w-full max-w-[760px] px-6">
                 <Timeline
                   eras={ERAS.map((e) => ({
                     id: e.id,
@@ -388,20 +226,75 @@ export function LifeOfADropdown() {
                   onStep={step}
                 />
               </div>
+              {/* Phones put the credit on its own row, with the two edge links below. */}
+              <div className="mt-5 grid w-full grid-cols-2 items-center gap-x-3 gap-y-1 px-6 text-[13px] whitespace-nowrap sm:grid-cols-[1fr_auto_1fr] md:px-8 leading-5 text-neutral-400">
+                <span>
+                  &copy; 2026{" "}
+                  <a href="https://kobra.systems" target="_blank" rel="noreferrer" className="hover:text-neutral-600">
+                    Kobra Systems
+                  </a>
+                </span>
+                <p className="col-span-2 row-start-1 text-center sm:col-span-1 sm:col-start-2">
+                  Built by{" "}
+                  <a
+                    href="https://x.com/haaarshsingh"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-neutral-300 underline-offset-2 hover:text-neutral-600 hover:decoration-neutral-500"
+                  >
+                    Harsh Singh
+                  </a>{" "}
+                  ✌️
+                </p>
+                <a href="/fonts/pixel-fonts-credits.txt" className="justify-self-end hover:text-neutral-600">
+                  Font credits
+                </a>
+              </div>
             </motion.footer>
           </>
         ) : (
           <div className="flex-1" />
         )}
-
-        <SponsorCard />
-
-        <a
-          href="/fonts/pixel-fonts-credits.txt"
-          className="absolute right-6 bottom-3 text-[11px] leading-4 text-neutral-300 hover:text-neutral-500 md:right-8 min-[1400px]:hidden"
-        >
-          Font credits
-        </a>
+        <div className="pointer-events-none fixed inset-x-0 bottom-10 z-10 flex px-4 justify-center">
+          <AnimatePresence>
+            {hint && (
+              <motion.div
+                key="hint"
+                role="status"
+                initial={
+                  reduce
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0,
+                        y: 6,
+                        filter: "blur(4px)",
+                        scale: 0.97,
+                      }
+                }
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  filter: "blur(0px)",
+                  scale: 1,
+                }}
+                exit={
+                  reduce
+                    ? { opacity: 0, transition: { duration: 0.15 } }
+                    : {
+                        opacity: 0,
+                        y: 6,
+                        scale: 0.98,
+                        filter: "blur(4px)",
+                        transition: { duration: 0.24, ease: EASE_EXIT },
+                      }
+                }
+                transition={{ duration: 0.35, ease: EASE_OUT }}
+              >
+                <HintPill text={hint.plain ? hint.text : `This is ${era.year}. ${hint.text}`} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </main>
     </div>
   );

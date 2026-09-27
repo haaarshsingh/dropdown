@@ -19,7 +19,7 @@ function pickZoom(era: Era, width: number, height: number) {
   return Math.min(width / era.size.width, height / era.size.height);
 }
 
-function SceneFrame({ era, zoom, onHint }: { era: Era; zoom: number; onHint: (hint: string) => void }) {
+function SceneFrame({ era, zoom, onHint }: { era: Era; zoom: number; onHint: (hint: string, plain?: boolean) => void }) {
   const isPresent = useIsPresent();
   const { Scene } = era;
   return (
@@ -44,7 +44,7 @@ export function Stage({
 }: {
   era: Era;
   direction: number;
-  onHint: (hint: string) => void;
+  onHint: (hint: string, plain?: boolean) => void;
 }) {
   const [ref, bounds] = useMeasure();
   const reduce = useReducedMotion();
@@ -75,7 +75,12 @@ export function Stage({
   };
 
   return (
-    <div ref={ref} className="relative grid min-h-0 flex-1 place-items-center">
+    // One cell, pinned to the stage's own size. The outgoing and incoming
+    // scenes share it during the cross-fade; if the cell grew to fit the taller
+    // of the two, the incoming scene would start off-center and snap into place
+    // the moment the old one unmounted. Pinned, a scene that runs a little over
+    // spills evenly past both edges instead.
+    <div ref={ref} className="relative grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center">
       <AnimatePresence initial={false} custom={direction}>
         <motion.div
           key={era.id}

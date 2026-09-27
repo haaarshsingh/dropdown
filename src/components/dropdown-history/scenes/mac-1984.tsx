@@ -534,7 +534,7 @@ export function Mac1984Scene({ onHint }: SceneProps) {
       if (row === "-" || !row.run) return;
       setFinder((f) => ({ ...f, ...row.run!(f) }));
     },
-    onQuickRelease: () => onHint("Hold the button down. Menus vanished on release."),
+    onQuickRelease: () => onHint("Hold the button down. Click-to-stay came in Mac OS 8."),
   });
 
   const invertedTitle = state.menu ?? state.heldTitle;
@@ -556,6 +556,7 @@ export function Mac1984Scene({ onHint }: SceneProps) {
         <div
           className="absolute"
           style={{ left: 258, top: 28 }}
+          data-sound="press"
           onPointerDown={() => setFinder((f) => ({ ...f, diskSelected: true }))}
           onDoubleClick={() => setFinder((f) => ({ ...f, windowOpen: true, diskEjected: false }))}
         >

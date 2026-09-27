@@ -910,6 +910,7 @@ function PushButton({
   };
   return (
     <div
+      role="button"
       className="absolute touch-none"
       style={{ left, top, width, height: 20 }}
       onPointerDown={(e) => {

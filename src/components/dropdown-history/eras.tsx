@@ -136,7 +136,7 @@ export const ERAS: Era[] = [
     context: "Luna rounded the button and tinted it periwinkle. The list slid open.",
     Scene: WindowsXpScene,
     size: WINDOWS_XP_SIZE,
-    zooms: [1.5, 1.25, 1],
+    zooms: [1.25, 1],
   },
   {
     id: "iphone-2007",

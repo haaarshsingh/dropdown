@@ -426,6 +426,7 @@ function CaptionButton({
   const at = kind === "close" ? { left: 4, top: 4 } : { left: 5, top: 3 };
   return (
     <div
+      role="button"
       className="absolute"
       style={{
         left,
@@ -533,6 +534,8 @@ function XpButton({
         : "none";
   return (
     <div
+      role="button"
+      aria-disabled={disabled || undefined}
       className="absolute touch-none"
       style={{
         left,
@@ -823,6 +826,7 @@ function Tabs() {
           return (
             <div
               key={tab.label}
+              role="tab"
               className="absolute z-10"
               style={{
                 left: tab.left - 2,
@@ -846,6 +850,7 @@ function Tabs() {
         return (
           <div
             key={tab.label}
+            role="tab"
             className="group absolute"
             style={{
               left: tab.left,

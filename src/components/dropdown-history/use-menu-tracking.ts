@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { pick } from "@/lib/sound";
 
 /**
  * One engine for every period menu on the page. The eras differ in exactly the
@@ -180,6 +181,8 @@ export function useMenuTracking<T extends HTMLElement = HTMLDivElement>(
     (menu: string, index: number) => {
       clearTimers();
       detach();
+      // The choice is heard the moment it's made, before any blink or fade.
+      pick(index);
       const { blinks = 0, blinkInterval = 50 } = optsRef.current;
       if (blinks <= 0) {
         set({ highlight: index });

@@ -204,6 +204,8 @@ function PushButton({
   const ink = disabled && gray ? "#bbbbbb" : "#000";
   return (
     <div
+      role="button"
+      aria-disabled={disabled || undefined}
       className="absolute"
       style={{ left, top, width, height }}
       onPointerDown={(e) => {
@@ -332,19 +334,19 @@ const LAYOUT = {
   },
   "1991": {
     w: 360,
-    h: 246,
+    h: 198,
     popTop: 14,
     shadowInset: 3,
-    list: { left: 20, top: 37, right: 237, bottom: 230 },
-    diskTop: 54,
+    list: { left: 20, top: 37, right: 237, bottom: 182 },
+    diskTop: 42,
     buttons: { left: 261, width: 78, height: 20 },
     rows: [
-      { label: "Eject", top: 72, disabled: true },
-      { label: "Desktop", top: 100 },
-      { label: "Cancel", top: 144 },
-      { label: "Open", top: 175, isDefault: true },
+      { label: "Eject", top: 60, disabled: true },
+      { label: "Desktop", top: 86 },
+      { label: "Cancel", top: 121 },
+      { label: "Open", top: 150, isDefault: true },
     ],
-    separator: { top: 131, left: 258, right: 341 },
+    separator: { top: 112, left: 258, right: 341 },
   },
 } as const;
 
@@ -387,17 +389,14 @@ function StandardFile({ variant, onHint }: { variant: Variant; onHint: SceneProp
         onHint(
           variant === "1987"
             ? "Top of the disk. Double-click a folder."
-            : "Top of the path. Double-click to go deeper.",
+            : "Desktop is the top, so this menu has one row. Double-click Mac OS 7.0 to go deeper.",
+          true,
         );
       }
     },
     onQuickRelease: () => {
       if (path.length > 1) {
-        onHint(
-          variant === "1987"
-            ? "Hold the button down. Pop-ups closed on release."
-            : "Hold the button down. Click-to-stay came in Mac OS 8.",
-        );
+        onHint("Hold the button down. Click-to-stay came in Mac OS 8.");
       }
     },
     // Choosing the folder you're already in (a plain click) changes nothing.
@@ -495,6 +494,7 @@ function StandardFile({ variant, onHint }: { variant: Variant; onHint: SceneProp
               key={entry.name}
               className="absolute"
               style={{ left: 0, top: i * ROW_H, width: 201, height: ROW_H, background: sel ? "#000" : undefined, color: sel ? "#fff" : "#000" }}
+              data-sound="press"
               onPointerDown={() => setSelected(i)}
               onDoubleClick={() => entry.kind !== "doc" && go([...path, entry.name])}
             >

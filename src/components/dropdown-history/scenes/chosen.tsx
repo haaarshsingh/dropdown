@@ -57,7 +57,9 @@ const COUNTRIES = [
   "Zambia", "Zimbabwe",
 ] as const;
 
-export const CHOSEN_SIZE = { width: 420, height: 380 };
+// Sized to the resting form (23px above and below) so it centers like every
+// other scene. The open drop hangs past the bottom edge, over the caption.
+export const CHOSEN_SIZE = { width: 420, height: 210 };
 
 const ID = "chosen";
 const WIDTH = 350; // style="width:350px" on the demo's <select>

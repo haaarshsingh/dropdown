@@ -549,6 +549,7 @@ function IconsView({ selected, onSelect }: { selected: number; onSelect: (i: num
             <div
               className="absolute flex justify-center"
               style={{ left: cx - labelW / 2, top: top + 68, width: labelW }}
+              data-sound="press"
               onPointerDown={(e) => {
                 if (e.button === 0) onSelect(i);
               }}
@@ -620,6 +621,7 @@ function ListOver({ selected, onSelect }: { selected: number; onSelect: (i: numb
             key={file.name}
             className="absolute"
             style={{ left: AREA.left, width: AREA_W, top, height: ROW }}
+            data-sound="press"
             onPointerDown={(e) => {
               if (e.button === 0) onSelect(i);
             }}
@@ -679,6 +681,7 @@ function ColumnsOver({ selected, onSelect }: { selected: number; onSelect: (i: n
           key={file.name}
           className="absolute"
           style={{ left: AREA.left, width: COLUMN_1_RIGHT - AREA.left, top: COLUMNS_TOP + ROW * i, height: ROW }}
+          data-sound="press"
           onPointerDown={(e) => {
             if (e.button === 0) onSelect(i);
           }}
@@ -930,6 +933,7 @@ export function TahoeScene() {
                   : "0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.1)",
                 transition: tileTransition(i),
               }}
+              data-sound="press"
               onPointerDown={(e) => {
                 if (e.button === 0) setSelected(i);
               }}

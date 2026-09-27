@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** Ticks per era: one labeled major tick, then three minor ones. */
 const SUB = 4;
-const TICK_MAX = 80;
+const TICK_MAX = 56;
 const TICK_MIN = 12;
 /** Width of the swell, in eras (fit to the reference: ~12 ticks). */
 const SIGMA = 3;
@@ -164,7 +164,7 @@ export function Timeline({
       </div>
 
       {/* Years */}
-      <div className="relative mt-5 h-4">
+      <div className="relative mt-4 h-4">
         {eras.map((era, i) => {
           const isActive = i === active;
           const near = Math.abs(i - active) <= 1;

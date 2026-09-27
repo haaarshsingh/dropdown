@@ -172,6 +172,8 @@ function PushButton({
   const labelW = textWidth(label, "msSans");
   return (
     <div
+      role="button"
+      aria-disabled={disabled || undefined}
       className="relative"
       style={{
         width,
@@ -204,7 +206,7 @@ function PushButton({
 
 function TitleButton({ glyph, left }: { glyph: Bitmap; left: number }) {
   return (
-    <div className="absolute" style={{ left, top: 2, width: 16, height: 14, background: FACE, boxShadow: EDGE.raised }}>
+    <div role="button" className="absolute" style={{ left, top: 2, width: 16, height: 14, background: FACE, boxShadow: EDGE.raised }}>
       <PixelArt rows={glyph} className="absolute text-black" style={{ left: glyph === CLOSE_X ? 4 : 5, top: glyph === CLOSE_X ? 3 : 2 }} />
     </div>
   );
@@ -667,6 +669,7 @@ function ArrowButton({ glyph, top, onStep }: { glyph: Bitmap; top: number; onSte
   useEffect(() => stop, []);
   return (
     <div
+      role="button"
       className="absolute"
       style={{ left: 0, top, width: 16, height: 16, background: FACE, boxShadow: down ? EDGE.flat : EDGE.scroll }}
       onPointerDown={(e) => {
@@ -703,6 +706,7 @@ function Tabs() {
         return (
           <div
             key={tab}
+            role="tab"
             className="absolute"
             style={{
               left,

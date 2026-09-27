@@ -9,8 +9,8 @@ import { useMenuTracking } from "../use-menu-tracking";
  * arrows moved into a small accent-colored square, and its menus gained
  * rounded corners, roomier rows and a rounded selection inset from the edges.
  * The menu still opens over the button with the current item's title laid
- * exactly on the button's title; choosing blinks the item once, then the
- * menu fades away.
+ * exactly on the button's title; it appears instantly, and choosing lets it
+ * go with a quick fade.
  *
  * The Highlight color menu carries the system's own swatches. Pick one and
  * every text selection on the Mac takes it on — here, the words typed into
@@ -540,7 +540,8 @@ function PopUpButton({
 
 /* ─── Menu ────────────────────────────────────────────────────────────────── */
 
-const FADE_S = 0.18;
+/** Opening is instant; closing is only this quick fade. */
+const FADE_S = 0.12;
 
 function PopUpMenu({
   id,
@@ -563,7 +564,7 @@ function PopUpMenu({
   return (
     <motion.div
       {...(isPresent ? menuProps(id) : {})}
-      initial={{ opacity: 1 }}
+      initial={false}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: FADE_S, ease: "easeOut" } }}
       onMouseDown={(e) => e.preventDefault()}
@@ -632,9 +633,8 @@ export function BigSurScene() {
   const { rootRef, state, isLit, triggerProps, menuProps, itemProps, openMenu } = useMenuTracking<HTMLDivElement>({
     sticky: true,
     keyboard: true,
-    // Big Sur: the chosen item blinks once, then the menu fades (below).
-    blinks: 1,
-    blinkInterval: 60,
+    // Choosing closes straight away; the menu's exit fade (below) is the only
+    // motion.
     itemCount: (menu) => rowsFor(menu).length,
     isEnabled: (menu, index) => rowsFor(menu)[index] !== "-",
     typeahead: (menu) => rowsFor(menu).map((row) => (row === "-" ? "" : row.label)),
