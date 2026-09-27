@@ -1,5 +1,5 @@
 import { useId, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Variants } from "motion/react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "motion/react";
 import { useMenuTracking } from "../use-menu-tracking";
 
 /*
@@ -9,9 +9,9 @@ import { useMenuTracking } from "../use-menu-tracking";
  * capsules over the content, and the sidebar is a glass panel inset inside
  * the window. The View control drops a glass menu whose rows now carry
  * icons, one column per section, next to the checkmark and the shortcuts
- * (critics found them cluttered; macOS 27 removed many). Glass doesn't fade
- * in: it bends into place from the button. Choose a view and the folder
- * re-lays itself out — the same menu the 1984 Finder had, forty years on.
+ * (critics found them cluttered; macOS 27 removed many). The menu is simply
+ * there when you click, and fades quickly when it goes. Choose a view and
+ * the folder re-lays itself out — the same menu the 1984 Finder had, forty years on.
  *
  * Measured with AppKit on this Mac (macOS 27, the same menu engine): menus
  * are NSGlassEffectView with a 12pt corner radius; rows 24pt; 5pt top and
@@ -25,7 +25,6 @@ import { useMenuTracking } from "../use-menu-tracking";
 
 const SF = '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif';
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 const LABEL = "rgba(0, 0, 0, 0.85)"; // labelColor
 const SECONDARY = "rgba(0, 0, 0, 0.5)"; // secondaryLabelColor
@@ -342,7 +341,6 @@ const VIEW_BTN_SCENE_LEFT = WIN.left + VIEW_BTN.left;
 const MENU_LEFT = Math.min(VIEW_BTN_SCENE_LEFT, TAHOE_SIZE.width - MENU_EDGE - MENU_W);
 const MENU_TOP = WIN.top + CAPSULE_TOP + CAPSULE_H + MENU_GAP;
 /** The glass grows out of the button: origin at the button's center. */
-const MENU_ORIGIN = `${VIEW_BTN_SCENE_LEFT + VIEW_BTN.width / 2 - MENU_LEFT}px ${-MENU_GAP - CAPSULE_H / 2}px`;
 
 /* ─── Glass ───────────────────────────────────────────────────────────────── */
 
@@ -730,45 +728,29 @@ function Check() {
   );
 }
 
+/** Opening is instant; closing is only this quick, subtle fade. */
+const FADE_S = 0.12;
+
 function ViewMenu({
   current,
-  reduce,
   isLit,
   menuProps,
   itemProps,
 }: {
   current: number;
-  reduce: boolean;
   isLit: Tracking["isLit"];
   menuProps: Tracking["menuProps"];
   itemProps: Tracking["itemProps"];
 }) {
   const isPresent = useIsPresent();
-  // The glass bends in from the button: scale up from its center while the
-  // contents come into focus. Transforms only on the outer layer, opacity on
-  // the glass itself, blur on the contents — so the backdrop blur never
-  // loses sight of what's behind it.
-  const outer: Variants = {
-    closed: reduce ? { scale: 1 } : { scale: 0.86, transition: { duration: 0.16, ease: "easeIn" } },
-    open: { scale: 1, transition: { duration: 0.24, ease: EASE_OUT } },
-  };
-  const surface: Variants = {
-    closed: { opacity: 0, transition: { duration: reduce ? 0.12 : 0.16 } },
-    open: { opacity: 1, transition: { duration: reduce ? 0.12 : 0.2 } },
-  };
-  const contents: Variants = {
-    closed: reduce ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, filter: "blur(6px)", transition: { duration: 0.14 } },
-    open: reduce ? { opacity: 1, transition: { duration: 0.12 } } : { opacity: 1, filter: "blur(0px)", transition: { duration: 0.24, ease: EASE_OUT } },
-  };
   return (
     <motion.div
       {...(isPresent ? menuProps("view") : {})}
-      variants={outer}
-      initial="closed"
-      animate="open"
-      exit="closed"
-      // Write a composite `transform` so transform-origin (the button) holds.
-      transformTemplate={(_, generated) => generated}
+      // No entrance at all: the menu is simply there. Leaving is only a
+      // quick fade.
+      initial={false}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: FADE_S, ease: "easeOut" } }}
       onMouseDown={(e) => e.preventDefault()}
       className="absolute z-30 touch-none"
       style={{
@@ -776,12 +758,10 @@ function ViewMenu({
         top: MENU_TOP,
         width: MENU_W,
         height: MENU_H,
-        transformOrigin: MENU_ORIGIN,
         pointerEvents: isPresent ? undefined : "none",
       }}
     >
-      <motion.div
-        variants={surface}
+      <div
         className="absolute inset-0"
         style={{
           borderRadius: MENU_RADIUS,
@@ -796,7 +776,7 @@ function ViewMenu({
           ].join(", "),
         }}
       />
-      <motion.div variants={contents} className="relative" style={{ paddingTop: MENU_PAD_Y }}>
+      <div className="relative" style={{ paddingTop: MENU_PAD_Y }}>
         {VIEWS.map((view, i) => {
           const lit = isLit("view", i);
           return (
@@ -839,7 +819,7 @@ function ViewMenu({
             </div>
           );
         })}
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
@@ -1004,7 +984,6 @@ export function TahoeScene() {
           <ViewMenu
             key="view"
             current={viewIndex}
-            reduce={reduce}
             isLit={isLit}
             menuProps={menuProps}
             itemProps={itemProps}
