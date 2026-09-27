@@ -1,0 +1,55 @@
+/*
+ * Bitmap-era pixel fonts, self-hosted. They only render crisp at the size
+ * where one font pixel lands on one CSS pixel — every scene that uses one
+ * sets that exact size. Sources and licenses: public/fonts/pixel-fonts-credits.txt.
+ *
+ * The source project loaded these through `next/font/local`, which generates
+ * a scoped font-family name and exposes it as a CSS variable (`.variable`).
+ * There's no such mechanism outside Next, so this file does the same thing by
+ * hand: an `@font-face` per weight, and a `:root` variable per family that
+ * every scene's `fontFamily: "var(--font-chicago)"` (etc.) already expects.
+ *
+ * `font-display: block` — a late swap from a fallback would visibly reflow
+ * the menus.
+ */
+
+@font-face {
+  font-family: "Chicago 12 Bitmap";
+  src: url("/fonts/chicago-12.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Geneva 9 Bitmap";
+  src: url("/fonts/geneva-9.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "MS Sans Serif";
+  src: url("/fonts/ms-sans-serif.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "MS Sans Serif Bold";
+  src: url("/fonts/ms-sans-serif-bold.woff2") format("woff2");
+  font-display: block;
+}
+
+:root {
+  --font-chicago: "Chicago 12 Bitmap";
+  --font-geneva: "Geneva 9 Bitmap";
+  --font-ms-sans: "MS Sans Serif";
+  --font-ms-sans-bold: "MS Sans Serif Bold";
+}
+
+/*
+ * The Material (2014) scene used next/font/google's `roboto.className`, a
+ * generated class that sets `font-family` to the loaded face. This is that
+ * class, hand-written, over the self-hosted @fontsource/roboto imported in
+ * main.tsx.
+ */
+.font-material {
+  font-family: "Roboto", sans-serif;
+}

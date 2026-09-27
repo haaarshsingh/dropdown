@@ -1,0 +1,48 @@
+Pixel fonts used by /dropdown ("Life of a Dropdown")
+=====================================================
+
+chicago-12.woff2
+  Chicago 12, Susan Kare's bitmap system font for the 1984 Macintosh (typeface
+  design by Apple). Rebuilt pixel for pixel as square outlines on a 64-unit
+  grid from Chicago-12.bdf, a Fondu conversion of Apple's original NFNT
+  resource (https://github.com/danfe/fonts). Used here for historical
+  recreation only.
+
+geneva-9.woff2
+  "Geneva 9" by Kelsey Higham, built with FontStruct.
+  https://fontstruct.com/fontstructions/show/349277/geneva_9
+  Licensed under Creative Commons Attribution 3.0
+  (http://creativecommons.org/licenses/by/3.0/).
+  Converted from TrueType to WOFF2 without changes to the outlines.
+
+ms-sans-serif.woff2
+  The FontStruction "MS Sans Serif" by "lou".
+  https://fontstruct.com/fontstructions/show/1384746
+  Licensed under Creative Commons Attribution Share Alike 3.0
+  (http://creativecommons.org/licenses/by-sa/3.0/).
+  Distributed with 98.css (https://github.com/jdan/98.css, MIT).
+
+ms-sans-serif-bold.woff2
+  The FontStruction "MS Sans Serif Bold" by "lou".
+  https://fontstruct.com/fontstructions/show/1384862/ms-sans-serif-bold
+  Licensed under Creative Commons Attribution Share Alike 3.0
+  (http://creativecommons.org/licenses/by-sa/3.0/).
+  Distributed with 98.css (https://github.com/jdan/98.css, MIT).
+
+The FontStruct fonts were created with FontStruct (https://fontstruct.com),
+the free online font-building tool. Fontstruct is copyright (c) 2017 Rob Meek.
+
+Also embedded in the page (not separate font files)
+---------------------------------------------------
+
+Lisa system font (components/dropdown-history/scenes/lisa-font.ts)
+  Glyph bitmaps lifted from screen captures of Apple's Lisa Office System 1.0
+  (1983) and 3.1 (1984), via GUIdebook (guidebookgallery.org). Typeface design
+  by Apple. "U", the display digits 1/4/5/8/9 and "0" never appear in the
+  captures and were drawn to match. Used here for historical recreation only.
+
+X Window System bitmap fonts (components/dropdown-history/scenes/mosaic.tsx)
+  Helvetica, Times, Courier, LucidaTypewriter and "fixed" glyphs from the X11
+  75dpi font set, packed as pixel runs. Their original copyright and
+  permission notices (Adobe Systems / Digital Equipment Corporation, Bigelow &
+  Holmes) are reproduced in that file's header comment.
