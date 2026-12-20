@@ -41,8 +41,8 @@ It's a standalone Vite + React app with no framework underneath. The original bu
 Requirements: Node and pnpm.
 
 ```bash
-git clone https://github.com/haaarshsingh/qursor
-cd qursor
+git clone https://github.com/haaarshsingh/dropdown
+cd dropdown
 pnpm install
 
 # start the dev server
@@ -66,7 +66,7 @@ pnpm deploy   # pnpm build && wrangler deploy
 
 Font sources and licenses, including the rebuilt Chicago 12 bitmap font and the Lisa system font (lifted glyph by glyph from 1983–84 screen captures), are in [`public/fonts/pixel-fonts-credits.txt`](public/fonts/pixel-fonts-credits.txt).
 
-Looking for Qursor, the cursor library that used to live here? It's on [npm](https://www.npmjs.com/package/qursor), its source is on the [`qursor`](https://github.com/haaarshsingh/qursor/tree/qursor) branch, and the demo is at [qursor.harshsingh.me](https://qursor.harshsingh.me).
+Looking for Qursor, the cursor library that used to live here? It's on [npm](https://www.npmjs.com/package/qursor), its source is on the [`qursor`](https://github.com/haaarshsingh/dropdown/tree/qursor) branch, and the demo is at [qursor.harshsingh.me](https://qursor.harshsingh.me).
 
 ***
 
