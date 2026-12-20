@@ -1,88 +1,73 @@
-![image](https://qursor.harshsingh.me/og.png)
+![Every dropdown in Life of a Dropdown, opened one after another from 1983 to 2026](.github/dropdowns.gif)
 
 <p align="center">
-  <a href="#">
-    <h2 align="center">Qursor</h2>
+  <a href="https://dropdown-timeline.hi-harsh.workers.dev">
+    <h2 align="center">Life of a Dropdown</h2>
   </a>
 </p>
 
-<p align="center">Plug n' play cursors for React.</p>
+<p align="center">Seventeen dropdowns from 1983 to 2026, rebuilt.</p>
 
 ### About
 
-This is the monorepo for Qursor, a tiny library for using custom components as cursors in React applications with built-in cursor state management.
+Choosing one thing from a list, from the Lisa's first pull-down menu in 1983 to shadcn/ui's `Select` in 2026. Each era is a faithful, working recreation rather than a screenshot. Scroll, drag or press <kbd>←</kbd> <kbd>→</kbd> to travel through time, and open every menu yourself.
 
-### Packages
+It's a standalone Vite + React app with no framework underneath. The original build lives inside a Next.js app; this repo is the same feature (`src/components/dropdown-history`) extracted to deploy on its own.
 
-- **core**: `qursor` — the main React library with cursor components and hooks.
+### Eras
 
-### Apps
+| Year | Platform | Control |
+| --- | --- | --- |
+| 1983 | Apple Lisa | The first pull-down menu |
+| 1984 | Macintosh | Pull-down menu |
+| 1987 | Macintosh | Pop-up menu |
+| 1990 | Windows 3.0 | Combo box |
+| 1991 | System 7 | Pop-up menu with a triangle |
+| 1993 | NCSA Mosaic | `<select>` |
+| 1995 | Windows 95 | Combo box |
+| 1997 | Mac OS 8 | Sticky pop-up menu |
+| 2001 | Mac OS X | Aqua pop-up button |
+| 2001 | Windows XP | Luna combo box |
+| 2007 | iPhone | Picker wheel |
+| 2011 | Chosen | Searchable select |
+| 2014 | Material Design | Dropdown menu |
+| 2020 | macOS Big Sur | Pop-up button |
+| 2021 | Windows 11 | ComboBox |
+| 2025 | macOS Tahoe | Liquid Glass menu |
+| 2026 | shadcn/ui | Select |
 
-- **web**: official demo website and documentation (`apps/web`).
+### Development
 
-### Install
+Requirements: Node and pnpm.
 
 ```bash
-npm install qursor
-# or
-pnpm add qursor
-# or
-bun add qursor
-```
-
-### Monorepo development
-
-Requirements: Node >= 18.
-
-```bash
-git clone https://github.com/harshsingh/Qursor
+git clone https://github.com/haaarshsingh/qursor
 cd qursor
-bun install
+pnpm install
 
-# develop demo app and packages
-bun run dev
+# start the dev server
+pnpm dev
 
-# build all packages/apps
-bun run build
-
-# type-check and lint
-bun run check-types
-bun run lint
+# type-check, lint and build
+pnpm typecheck
+pnpm lint
+pnpm build
 ```
 
-Scripts are powered by Turborepo and run across workspaces. See `package.json` and `turbo.json` for details.
+### Deploy
 
-### Usage
+Static output only: no server code and no `main` Worker script, just `dist/` served by Cloudflare's asset hosting.
 
-```tsx
-import { CursorProvider, CursorTarget, useCursor } from "qursor";
-import "qursor/styles.css";
-
-// Define cursor variants
-const variants = {
-  default: ({ isHidden }) => (
-    <div className={`default-cursor ${isHidden ? "hidden" : ""}`} />
-  ),
-  hover: ({ isHidden }) => (
-    <div className={`hover-cursor ${isHidden ? "hidden" : ""}`} />
-  ),
-};
-
-function App() {
-  return (
-    <CursorProvider variants={variants}>
-      {/* Declarative approach */}
-      <button data-cursor="hover">Hover me!</button>
-
-      {/* Component approach */}
-      <CursorTarget variant="hover">
-        <div>Interactive element</div>
-      </CursorTarget>
-    </CursorProvider>
-  );
-}
+```bash
+pnpm deploy   # pnpm build && wrangler deploy
 ```
 
-*** 
+### Credits
+
+Font sources and licenses, including the rebuilt Chicago 12 bitmap font and the Lisa system font (lifted glyph by glyph from 1983–84 screen captures), are in [`public/fonts/pixel-fonts-credits.txt`](public/fonts/pixel-fonts-credits.txt).
+
+Looking for Qursor, the cursor library that used to live here? It's on [npm](https://www.npmjs.com/package/qursor), its source is on the [`qursor`](https://github.com/haaarshsingh/qursor/tree/qursor) branch, and the demo is at [qursor.harshsingh.me](https://qursor.harshsingh.me).
+
+***
 
 Built by [Harsh Singh](https://harshsingh.me)

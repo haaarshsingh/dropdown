@@ -1,0 +1,169 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Tailwind v4 treats `dark:` as an OS `prefers-color-scheme` media query
+ * unless told otherwise. This app is light-only (no theme toggle, no `.dark`
+ * class ever applied) but the ported shadcn Select still carries a few
+ * `dark:` utilities from its original theme. Keeping `dark:` class-scoped
+ * (rather than the default media-query behavior) means those utilities stay
+ * permanently inert here instead of firing on a visitor's OS dark mode.
+ */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+/* Trimmed from the source app's globals.css to just the tokens this page and
+   its one shadcn component (Select) reference — no sidebar, chart or dark
+   palette, since none of that is used here. */
+:root {
+  color-scheme: light;
+  --background: oklch(0.975 0.006 135);
+  --foreground: oklch(0.145 0.024 145);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.024 145);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0.024 145);
+  --primary: oklch(0.21 0.028 143);
+  --primary-foreground: oklch(0.985 0.004 100);
+  --secondary: oklch(0.92 0 0);
+  --secondary-foreground: oklch(0.21 0 0);
+  --muted: oklch(0.92 0 0);
+  --muted-foreground: oklch(0.54 0 0);
+  --accent: oklch(0.92 0 0);
+  --accent-foreground: oklch(0.21 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.685 0 0);
+  --radius: 0.625rem;
+}
+
+:root {
+  font-family:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans",
+    "Helvetica Neue", sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/*
+ * Sound toggle, ported from kobra.systems — the volume icon morphs to muted by
+ * sweeping a slash across itself from the top-left corner down to the
+ * bottom-right.
+ *
+ * A toggle changes exactly one attribute (`data-muted`). Each pair below reads
+ * as resting state, then muted state; a transition uses the properties of the
+ * state it is heading toward, so the base rule times the unmute and the
+ * `[data-muted='true']` rule times the mute. The muted rules carry that timing
+ * as custom properties rather than `transition-*` longhands, so every real
+ * transition is declared once, where the reduced-motion block can override it.
+ */
+.sound-slash,
+.sound-wave,
+.sound-speaker {
+  --sound-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.sound-slash {
+  /* `pathLength="1"` makes one unit the whole line. The gap must be longer than
+     the hidden offset or the pattern wraps and strands a cap on the far corner. */
+  stroke-dasharray: 1 2;
+  /* Just past the end, so a fully retracted slash leaves no cap behind. */
+  stroke-dashoffset: 1.02;
+  --slash-ms: 200ms;
+  transition: stroke-dashoffset var(--slash-ms) var(--sound-ease);
+}
+
+[data-muted="true"] .sound-slash {
+  stroke-dashoffset: 0;
+  --slash-ms: 260ms;
+}
+
+/* Waves retract toward the speaker's mouth rather than shrinking where they
+   stand, so they read as being swept aside by the slash. */
+.sound-wave {
+  transform-box: view-box;
+  transform-origin: 11px 12px;
+  transition:
+    opacity 130ms var(--sound-ease) var(--wave-delay),
+    transform 130ms var(--sound-ease) var(--wave-delay),
+    filter 130ms var(--sound-ease) var(--wave-delay);
+}
+
+[data-muted="true"] .sound-wave {
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(1px);
+}
+
+/* The waves drop out behind the slash's leading edge rather than together. The
+   curve is front-loaded, so these are wall-clock delays, not even fractions. */
+.sound-wave-inner {
+  --wave-delay: 45ms;
+}
+
+.sound-wave-outer {
+  --wave-delay: 20ms;
+}
+
+[data-muted="true"] .sound-wave-inner {
+  --wave-delay: 50ms;
+}
+
+[data-muted="true"] .sound-wave-outer {
+  --wave-delay: 75ms;
+}
+
+/* With the waves gone the speaker would sit off to the left, so it slides to
+   the middle (the icon's center, 12, less the speaker's own, 6.5) once the
+   waves have started clearing. */
+.sound-speaker {
+  --speaker-ms: 220ms;
+  --speaker-delay: 0ms;
+  transition: transform var(--speaker-ms) var(--sound-ease) var(--speaker-delay);
+}
+
+[data-muted="true"] .sound-speaker {
+  transform: translateX(5.5px);
+  --speaker-ms: 260ms;
+  --speaker-delay: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-slash,
+  .sound-wave,
+  .sound-speaker {
+    transition: none;
+  }
+}

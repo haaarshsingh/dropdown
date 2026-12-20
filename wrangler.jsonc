@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dropdown-timeline",
+  "compatibility_date": "2026-09-26",
+  // A static build with no server code: `vite build` outputs `dist/`, and this
+  // Worker serves it directly with no `main` script at all.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+  "observability": {
+    "enabled": true,
+  },
+}
