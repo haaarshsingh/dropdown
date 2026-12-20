@@ -145,7 +145,7 @@ export default function Page() {
         className="flex"
       >
         <a
-          href="https://github.com/haaarshsingh/qursor"
+          href="https://www.npmjs.com/package/qursor"
           target="_blank"
           rel="noopener noreferrer"
           draggable={false}

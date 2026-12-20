@@ -1,6 +1,6 @@
 {
   "name": "qursor",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Plug n' play cursors for React.",
   "type": "module",
   "main": "./dist/index.js",
@@ -59,9 +59,5 @@
     "email": "h@harshsingh.me",
     "url": "https://www.harshsingh.me"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/haaarshsingh/qursor.git",
-    "directory": "packages/qursor"
-  }
+  "homepage": "https://qursor.harshsingh.me"
 }
