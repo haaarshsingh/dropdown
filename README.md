@@ -1,4 +1,4 @@
-![Every dropdown in Life of a Dropdown, opened one after another from 1983 to 2026](.github/dropdowns.gif)
+![Life of a Dropdown cycling through all seventeen dropdowns, from 1983 to 2026](.github/dropdowns.gif)
 
 <p align="center">
   <a href="https://dropdown-timeline.hi-harsh.workers.dev">
